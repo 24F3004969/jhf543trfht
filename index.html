@@ -102,7 +102,7 @@
     <div class="toolbar">
         <div class="input-group">
             <label for="searchInput">Search:</label>
-            <input type="text" id="searchInput" placeholder="Roll No or Name (e.g. ED01)" disabled>
+            <input type="text" id="searchInput" placeholder="Roll No (e.g. ED01)" disabled>
         </div>
         <div class="input-group">
             <label for="typeFilter">Type:</label>
@@ -122,10 +122,7 @@
                 <option value="physics">Physics</option>
             </select>
         </div>
-        <button id="listBtn" class="primary" onclick="listFiles()" disabled>
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-            Refresh
-        </button>
+        <button id="listBtn" class="primary" onclick="listFiles()" disabled>Refresh</button>
     </div>
 
     <div id="status">Initializing Secure Connection...</div>
@@ -170,22 +167,21 @@
     }
 
     async function listFiles() {
-        setStatus('Scanning for reports...');
+        setStatus('Reading files.json...');
         document.getElementById('listBtn').disabled = true;
         document.getElementById('fileList').innerHTML = '<div class="empty-state">Loading files...</div>';
 
         try {
-            // ALWAYS USE files.json - Works perfectly on GitHub Pages, Cloudflare, and Local
+            // ONLY READ FROM files.json
             const resp = await fetch('files.json');
-            if (!resp.ok) throw new Error("files.json not found. Make sure it is uploaded next to index.html.");
+            if (!resp.ok) throw new Error("files.json not found. Did you upload it?");
 
             const fileNames = await resp.json();
 
-            // Parse filenames to extract Roll, Subject, and Type
             const matched = [];
             fileNames.forEach(name => {
-                // Check for Overall Report: ED01_report.pdf
-                const overallMatch = name.match(/^(ED\d+)_report\.pdf$/i);
+                // Regex handles optional .pdf at the end just in case
+                const overallMatch = name.match(/^(ED\d+)_report(\.pdf)?$/i);
                 if (overallMatch) {
                     matched.push({
                         name: name, type: 'overall', label: 'Overall',
@@ -194,8 +190,7 @@
                     return;
                 }
 
-                // Check for Subject Report: StudentAnalysis_ED01_Biology.pdf
-                const subjectMatch = name.match(/^StudentAnalysis_(ED\d+)_([A-Za-z]+)\.pdf$/i);
+                const subjectMatch = name.match(/^StudentAnalysis_(ED\d+)_([A-Za-z]+)(\.pdf)?$/i);
                 if (subjectMatch) {
                     matched.push({
                         name: name, type: 'topic', label: subjectMatch[2],
@@ -294,7 +289,7 @@
         } catch (err) {
             console.error(err);
             setStatus(`Error loading PDF.`);
-            document.getElementById('pdfContainer').innerHTML = `<div class="empty-state" style="color:#ef4444;">Failed to load file.</div>`;
+            document.getElementById('pdfContainer').innerHTML = `<div class="empty-state" style="color:#ef4444;">Failed to load file. Check if filename matches exactly.</div>`;
         }
     }
 
