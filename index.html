@@ -1,378 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GradeED Coaching Classes – Student Reports</title>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- PDF.js -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <title>GradeED Coaching Classes - Student Reports</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    </script>
-
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
     <style>
-        :root {
-            --primary: #2563eb; --primary-hover: #1d4ed8; --bg-color: #f1f5f9;
-            --surface: #ffffff; --text-main: #0f172a; --text-muted: #64748b;
-            --border: #e2e8f0; --shadow-sm: 0 1px 3px rgba(0,0,0,0.05); --radius: 12px;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-
-        header { background: var(--surface); padding: 0.75rem 1rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10; }
-        .header-brand { display: flex; align-items: center; gap: 12px; }
-        .header-logo { background: var(--primary); color: white; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; box-shadow: var(--shadow-sm); }
-        .header-text h1 { font-size: 1.15rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
-        .header-text p { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
-
-        .container { flex: 1; display: flex; flex-direction: column; padding: 0.5rem; max-width: 1600px; margin: 0 auto; width: 100%; overflow: hidden; gap: 0.5rem; }
-
-        .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; background: var(--surface); padding: 0.5rem; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); flex-shrink: 0; }
-        .input-group { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 120px; }
-        .input-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-
-        input[type="text"], select { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; color: var(--text-main); background: #f8fafc; transition: all 0.2s ease; }
-        input[type="text"]:focus, select:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
-
-        button { padding: 0.5rem 1rem; border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
-        button.primary { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
-        button.primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-        button.secondary { background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
-        button.secondary:hover { background: #e2e8f0; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
-
-        .layout { display: flex; flex-direction: row; gap: 0.5rem; flex: 1; overflow: hidden; min-height: 0; }
-
-        .file-list-panel { width: 340px; flex-shrink: 0; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-        .file-list-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-        .file-list { flex: 1; overflow-y: auto; padding: 0.5rem; }
-        .file-item { padding: 0.6rem; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 0.2rem; border-bottom: 1px solid #f1f5f9; transition: all 0.15s ease; margin-bottom: 2px; }
-        .file-item:hover { background: #f8fafc; }
-        .file-item.active { background: #eff6ff; border-left: 3px solid var(--primary); }
-        .file-item .file-name { font-size: 0.85rem; font-weight: 500; color: var(--text-main); word-break: break-all; }
-
-        .badge { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 10px; width: fit-content; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge.overall { background: #dcfce7; color: #166534; }
-        .badge.topic { background: #fef9c3; color: #854d0e; }
-
-        .viewer-panel { flex: 1; min-width: 0; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-        .pdf-controls { padding: 0.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 0.5rem; background: #f8fafc; flex-shrink: 0; }
-
-        #pdfContainer { flex: 1; overflow: auto; background: #334155; display: flex; flex-direction: column; align-items: center; padding: 1rem; }
-        #pdfContainer canvas { margin-bottom: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-radius: 4px; max-width: 100%; height: auto !important; }
-
-        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); text-align: center; padding: 1rem; font-size: 0.9rem; }
-        .empty-state svg { width: 32px; height: 32px; margin-bottom: 0.5rem; opacity: 0.5; }
-        #status { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; text-align: center; padding: 0.2rem 0; min-height: 20px; flex-shrink: 0; }
-
-        @media (max-width: 850px) {
-            .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
-            .toolbar .input-group:nth-child(1) { grid-column: 1 / -1; }
-            .toolbar button { grid-column: 1 / -1; }
-            .input-group { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
-            .input-group label { font-size: 0.7rem; }
-            .layout { display: grid; grid-template-rows: 1fr 35dvh; grid-template-columns: 1fr; gap: 0.5rem; flex: 1; min-height: 0; overflow: hidden; }
-            .viewer-panel { grid-row: 1; height: 100%; min-height: 0; }
-            .file-list-panel { grid-row: 2; width: 100%; height: 100%; min-height: 0; }
-            .pdf-controls { flex-wrap: wrap; gap: 0.5rem; }
-            .pdf-controls input { flex: 1 1 100%; }
-            .pdf-controls button { flex: 1; }
-            #pdfContainer { padding: 0.5rem; }
-        }
+        :root{--primary:#2563eb;--primary-dark:#1d4ed8;--bg:#f4f7fb;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;--radius:18px;--shadow:0 12px 35px rgba(15,23,42,.08)}
+        *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}
+        .app{height:100dvh;display:flex;flex-direction:column}.header{height:68px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(226,232,240,.9);z-index:20}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-weight:800;box-shadow:0 8px 20px rgba(37,99,235,.25)}.brand h1{font-size:17px;margin:0;letter-spacing:-.3px}.brand p{font-size:11px;color:var(--muted);margin:2px 0 0}.icon-btn,.btn{border:1px solid var(--border);background:#fff;color:#334155;border-radius:12px;height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:13px;transition:.18s}.icon-btn{width:42px;padding:0}.btn{padding:0 15px}.btn:hover,.icon-btn:hover{background:#f8fafc;border-color:#cbd5e1}.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.primary:hover{background:var(--primary-dark)}button:disabled{opacity:.55;cursor:not-allowed}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+        .main{flex:1;min-height:0;width:100%;max-width:1600px;margin:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px}.toolbar{flex:none;padding:12px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 3px 12px rgba(15,23,42,.04);display:flex;gap:10px;align-items:center}.search-wrap{position:relative;flex:1;min-width:180px}.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8}.control{height:44px;width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fafc;color:var(--text);outline:none;padding:0 14px;font-size:14px;transition:.18s}.search-wrap .control{padding-left:42px}.control:focus{background:#fff;border-color:#60a5fa;box-shadow:0 0 0 4px #dbeafe}.select{width:165px}.mobile-filter{display:none}.filters{display:flex;gap:10px}.workspace{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px}.panel{min-height:0;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.list-panel{display:flex;flex-direction:column}.panel-head{height:62px;flex:none;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef2f7}.panel-head h2{font-size:14px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.count{min-width:28px;padding:4px 8px;text-align:center;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800}.file-list{flex:1;min-height:0;overflow:auto;padding:10px}.file-item{width:100%;display:flex;align-items:flex-start;gap:11px;padding:11px;border:1px solid transparent;border-radius:14px;background:#fff;text-align:left;margin-bottom:6px;transition:.16s}.file-item:hover{background:#f8fafc;border-color:#e2e8f0}.file-item.active{background:#eff6ff;border-color:#93c5fd;box-shadow:0 0 0 2px #dbeafe}.file-icon{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center}.file-icon.overall{background:#dcfce7;color:#15803d}.file-icon.topic{background:#fef3c7;color:#a16207}.file-info{flex:1;min-width:0}.file-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.roll{font-weight:750;font-size:14px}.badge{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.3px;font-size:9px;font-weight:800}.badge.overall{background:#dcfce7;color:#166534}.badge.topic{background:#fef3c7;color:#92400e}.filename{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.viewer{display:flex;flex-direction:column}.viewer-head{min-height:62px;flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}.viewer-title{flex:1;min-width:0}.viewer-title strong,.viewer-title span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.viewer-title strong{font-size:14px}.viewer-title span{font-size:11px;color:var(--muted);margin-top:3px}.pdf-search{width:220px}.pdf-area{flex:1;min-height:0;overflow:auto;background:#334155;padding:16px;scroll-behavior:smooth}.pdf-area canvas{display:block;max-width:100%;height:auto!important;margin:0 auto 16px;border-radius:5px;box-shadow:0 15px 35px rgba(0,0,0,.32);background:#fff}.state{height:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}.state .state-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.1);margin-bottom:13px}.state strong{font-size:14px;color:inherit}.state p{font-size:12px;line-height:1.55;max-width:300px;margin:6px 0 0}.pdf-area .state{color:#cbd5e1}.pdf-area .state strong{color:#fff}.error{color:var(--danger)!important}.status{position:fixed;left:50%;bottom:18px;z-index:50;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;border-radius:999px;padding:9px 14px;font-size:12px;box-shadow:0 10px 25px rgba(15,23,42,.25);transition:.25s}.status.show{transform:translate(-50%,0);opacity:1}.workspace.maximized{grid-template-columns:1fr}.workspace.maximized .list-panel{display:none}.mobile-only{display:none}
+        svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+        @media(max-width:850px){body{overflow:auto}.app{height:auto;min-height:100dvh}.header{height:62px;padding:0 12px;position:sticky;top:0}.logo{width:38px;height:38px;border-radius:12px}.brand h1{font-size:14px}.brand p{font-size:10px}.desktop-refresh{display:none}.mobile-only{display:inline-flex}.main{padding:10px;gap:10px;overflow:visible}.toolbar{padding:9px;position:sticky;top:72px;z-index:15;flex-wrap:wrap}.mobile-filter{display:inline-flex}.filters{display:none;width:100%;grid-template-columns:1fr 1fr;gap:8px;padding-top:2px}.filters.open{display:grid}.select{width:100%}.workspace{display:flex;flex-direction:column;overflow:visible;gap:10px}.viewer{order:1;height:66dvh;min-height:480px}.list-panel{order:2;height:auto;min-height:340px;max-height:55dvh}.viewer-head{min-height:56px;padding:8px}.pdf-search{display:none}.pdf-area{padding:8px}.panel{border-radius:16px}.workspace.maximized .viewer{height:calc(100dvh - 82px)}.workspace.maximized{position:fixed;inset:0;background:var(--bg);padding:8px;z-index:100}.workspace.maximized .viewer{margin:0}.status{bottom:12px;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
     </style>
 </head>
 <body>
-<header>
-    <div class="header-brand">
-        <div class="header-logo">G</div>
-        <div class="header-text">
-            <h1>GradeED Coaching Classes</h1>
-            <p>Student Report Portal</p>
-        </div>
-    </div>
-</header>
-
-<div class="container">
-    <div class="toolbar">
-        <div class="input-group">
-            <label for="searchInput">Search:</label>
-            <input type="text" id="searchInput" placeholder="Roll No (e.g. ED01)" disabled>
-        </div>
-        <div class="input-group">
-            <label for="typeFilter">Type:</label>
-            <select id="typeFilter" disabled>
-                <option value="all">All Types</option>
-                <option value="overall">Overall Only</option>
-                <option value="topic">Subject Only</option>
-            </select>
-        </div>
-        <div class="input-group">
-            <label for="subjectFilter">Subject:</label>
-            <select id="subjectFilter" disabled>
-                <option value="all">All Subjects</option>
-                <option value="biology">Biology</option>
-                <option value="chemistry">Chemistry</option>
-                <option value="math">Math</option>
-                <option value="physics">Physics</option>
-            </select>
-        </div>
-        <button id="listBtn" class="primary" onclick="listFiles()" disabled>Refresh</button>
-    </div>
-
-    <div id="status">Initializing Secure Connection...</div>
-
-    <div class="layout" id="mainLayout">
-        <div class="viewer-panel">
-            <div class="pdf-controls">
-                <input type="text" id="pdfSearchInput" placeholder="Search inside PDF..." disabled>
-                <button id="pdfSearchBtn" class="primary" onclick="searchInPdf()" disabled>Find</button>
-                <button id="maxBtn" class="secondary" onclick="toggleMaximize()" disabled>🔍 Maximize</button>
+<div class="app">
+    <header class="header">
+        <div class="brand"><div class="logo">G</div><div><h1>GradeED Coaching Classes</h1><p>Student Report Portal</p></div></div>
+        <button id="refreshTop" class="btn desktop-refresh" type="button"><svg><path d="M20 6v6h-6"/><path d="M4 18v-6h6"/><path d="M18.5 9A7 7 0 0 0 6 6.5L4 9m16 6-2 2.5A7 7 0 0 1 5.5 15"/></svg> Refresh</button>
+        <button id="refreshMobile" class="icon-btn mobile-only" type="button" aria-label="Refresh"><svg><path d="M20 6v6h-6"/><path d="M4 18v-6h6"/><path d="M18.5 9A7 7 0 0 0 6 6.5L4 9m16 6-2 2.5A7 7 0 0 1 5.5 15"/></svg></button>
+    </header>
+    <main class="main">
+        <section class="toolbar">
+            <div class="search-wrap"><svg><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" class="control" placeholder="Search roll number, e.g. ED01" autocomplete="off"></div>
+            <button id="filterBtn" class="icon-btn mobile-filter" type="button" aria-label="Show filters"><svg><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+            <div id="filters" class="filters">
+                <select id="typeFilter" class="control select"><option value="all">All types</option><option value="overall">Overall</option><option value="topic">Subject</option></select>
+                <select id="subjectFilter" class="control select"><option value="all">All subjects</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option><option value="math">Math</option><option value="physics">Physics</option></select>
             </div>
-            <div id="pdfContainer">
-                <div class="empty-state">
-                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>
-                    Select a report from the list
-                </div>
-            </div>
-        </div>
-
-        <div class="file-list-panel">
-            <div class="file-list-header">
-                Available Reports
-                <span id="fileCount" style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem;">0</span>
-            </div>
-            <div class="file-list" id="fileList">
-                <div class="empty-state">Loading...</div>
-            </div>
-        </div>
-    </div>
+        </section>
+        <section id="workspace" class="workspace">
+            <aside class="panel list-panel"><div class="panel-head"><div><h2>Available reports</h2><p>Tap a report to open it</p></div><span id="fileCount" class="count">0</span></div><div id="fileList" class="file-list"><div class="state"><strong>Loading reports...</strong></div></div></aside>
+            <section class="panel viewer">
+                <div class="viewer-head"><div class="viewer-title"><strong id="viewerTitle">Report preview</strong><span id="viewerSubtitle">Select a report to preview it</span></div><div class="search-wrap pdf-search"><svg><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pdfSearch" class="control" placeholder="Search PDF"></div><button id="findBtn" class="icon-btn" type="button" disabled aria-label="Find in PDF"><svg><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button id="maximizeBtn" class="icon-btn" type="button" disabled aria-label="Maximize"><svg><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div>
+                <div id="pdfArea" class="pdf-area"><div class="state"><div class="state-icon"><svg><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><strong>No report selected</strong><p>Choose a student report from the list.</p></div></div>
+            </section>
+        </section>
+    </main>
 </div>
-
+<div id="status" class="status"></div>
 <script>
-    let allFiles = [];
-    let currentPdfDoc = null;
-
-    function initApp() {
-        document.getElementById('listBtn').disabled = false;
-        document.getElementById('searchInput').disabled = false;
-        document.getElementById('typeFilter').disabled = false;
-        document.getElementById('subjectFilter').disabled = false;
-        listFiles();
-    }
-
-    async function listFiles() {
-        setStatus('Reading files.json...');
-        document.getElementById('listBtn').disabled = true;
-        document.getElementById('fileList').innerHTML = '<div class="empty-state">Loading files...</div>';
-
-        try {
-            // ONLY READ FROM files.json
-            const resp = await fetch('files.json');
-            if (!resp.ok) throw new Error("files.json not found. Did you upload it?");
-
-            const fileNames = await resp.json();
-
-            const matched = [];
-            fileNames.forEach(name => {
-                // Regex handles optional .pdf at the end just in case
-                const overallMatch = name.match(/^(ED\d+)_report(\.pdf)?$/i);
-                if (overallMatch) {
-                    matched.push({
-                        name: name, type: 'overall', label: 'Overall',
-                        roll: overallMatch[1].toUpperCase(), subject: 'all'
-                    });
-                    return;
-                }
-
-                const subjectMatch = name.match(/^StudentAnalysis_(ED\d+)_([A-Za-z]+)(\.pdf)?$/i);
-                if (subjectMatch) {
-                    matched.push({
-                        name: name, type: 'topic', label: subjectMatch[2],
-                        roll: subjectMatch[1].toUpperCase(), subject: subjectMatch[2].toLowerCase()
-                    });
-                }
-            });
-
-            matched.sort((a, b) => a.name.localeCompare(b.name));
-            allFiles = matched;
-
-            if (allFiles.length === 0) {
-                document.getElementById('fileList').innerHTML = '<div class="empty-state">No matching reports found.</div>';
-                setStatus('0 files found.');
-            } else {
-                applyFilters();
-                setStatus('System Ready.');
-            }
-        } catch (err) {
-            console.error(err);
-            setStatus('Error: ' + err.message);
-            document.getElementById('fileList').innerHTML = `<div class="empty-state" style="color:#ef4444; font-weight:bold; padding: 20px;">${err.message}</div>`;
-        } finally {
-            document.getElementById('listBtn').disabled = false;
-        }
-    }
-
-    function applyFilters() {
-        const term = document.getElementById('searchInput').value.toLowerCase().trim();
-        const type = document.getElementById('typeFilter').value;
-        const subject = document.getElementById('subjectFilter').value;
-
-        const filtered = allFiles.filter(f => {
-            if (type !== 'all' && f.type !== type) return false;
-            if (subject !== 'all' && f.subject !== subject) return false;
-            if (term && !f.name.toLowerCase().includes(term) && !f.roll.toLowerCase().includes(term)) return false;
-            return true;
-        });
-
-        renderFileList(filtered);
-    }
-
-    document.getElementById('searchInput').addEventListener('input', applyFilters);
-    document.getElementById('typeFilter').addEventListener('change', applyFilters);
-    document.getElementById('subjectFilter').addEventListener('change', applyFilters);
-
-    function renderFileList(files) {
-        const container = document.getElementById('fileList');
-        document.getElementById('fileCount').textContent = files.length;
-        container.innerHTML = '';
-
-        if (files.length === 0) {
-            container.innerHTML = '<div class="empty-state">No matching files.</div>';
-            return;
-        }
-
-        files.forEach(file => {
-            const div = document.createElement('div');
-            div.className = 'file-item';
-            div.innerHTML = `<span class="badge ${file.type}">${file.label}</span>
-                             <span class="file-name">${escapeHtml(file.name)}</span>`;
-
-            div.addEventListener('click', () => {
-                document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
-                div.classList.add('active');
-                loadPdf(file.name);
-            });
-            container.appendChild(div);
-        });
-    }
-
-    function escapeHtml(s) {
-        return s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    }
-
-    async function loadPdf(fileName) {
-        setStatus(`Loading ${fileName}...`);
-        document.getElementById('pdfSearchInput').disabled = true;
-        document.getElementById('pdfSearchBtn').disabled = true;
-        document.getElementById('maxBtn').disabled = true;
-
-        try {
-            const resp = await fetch(`./${fileName}`);
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
-            const buf = await resp.arrayBuffer();
-            currentPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-            await renderAllPages(currentPdfDoc);
-
-            document.getElementById('pdfSearchInput').disabled = false;
-            document.getElementById('pdfSearchBtn').disabled = false;
-            document.getElementById('maxBtn').disabled = false;
-            document.getElementById('pdfSearchInput').value = '';
-
-            setStatus(`${fileName} (${currentPdfDoc.numPages} pages)`);
-        } catch (err) {
-            console.error(err);
-            setStatus(`Error loading PDF.`);
-            document.getElementById('pdfContainer').innerHTML = `<div class="empty-state" style="color:#ef4444;">Failed to load file. Check if filename matches exactly.</div>`;
-        }
-    }
-
-    async function renderAllPages(pdfDoc) {
-        const container = document.getElementById('pdfContainer');
-        container.innerHTML = '';
-
-        const containerWidth = container.clientWidth - (window.innerWidth < 850 ? 16 : 32);
-        const outputScale = window.devicePixelRatio || 1;
-
-        for (let i = 1; i <= pdfDoc.numPages; i++) {
-            const page = await pdfDoc.getPage(i);
-            const baseViewport = page.getViewport({ scale: 1.0 });
-            const scale = containerWidth / baseViewport.width;
-            const viewport = page.getViewport({ scale: scale });
-
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-
-            canvas.width = Math.floor(viewport.width * outputScale);
-            canvas.height = Math.floor(viewport.height * outputScale);
-            canvas.style.width = Math.floor(viewport.width) + 'px';
-            canvas.style.height = Math.floor(viewport.height) + 'px';
-
-            const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
-
-            await page.render({ canvasContext: ctx, transform: transform, viewport: viewport }).promise;
-            container.appendChild(canvas);
-        }
-    }
-
-    function toggleMaximize() {
-        const layout = document.getElementById('mainLayout');
-        const btn = document.getElementById('maxBtn');
-        const filePanel = document.querySelector('.file-list-panel');
-
-        if (filePanel.style.display !== 'none') {
-            filePanel.style.display = 'none';
-            layout.style.gridTemplateRows = '1fr';
-            layout.style.gridTemplateColumns = '1fr';
-            btn.innerHTML = '✖ Close';
-            btn.classList.add('primary');
-            btn.classList.remove('secondary');
-        } else {
-            filePanel.style.display = 'flex';
-            layout.style.gridTemplateRows = '';
-            layout.style.gridTemplateColumns = '';
-            btn.innerHTML = '🔍 Maximize';
-            btn.classList.add('secondary');
-            btn.classList.remove('primary');
-        }
-
-        setTimeout(() => { if (currentPdfDoc) renderAllPages(currentPdfDoc); }, 150);
-    }
-
-    let resizeTimeout;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => { if (currentPdfDoc) renderAllPages(currentPdfDoc); }, 250);
-    });
-
-    function searchInPdf() {
-        if (!currentPdfDoc) return;
-        const query = document.getElementById('pdfSearchInput').value.trim();
-        if (!query) return;
-
-        const eventBus = new pdfjsLib.EventBus();
-        const findController = new pdfjsLib.PDFFindController({ eventBus, linkService: null });
-        findController.setDocument(currentPdfDoc);
-
-        eventBus.on('updatefindmatchescount', (e) => {
-            const m = e.matchesCount || {};
-            setStatus(`Matches: ${m.current || 0} of ${m.total || 0} for "${query}"`);
-        });
-
-        findController.executeCommand('find', { query, highlightAll: true, caseSensitive: false });
-    }
-
-    function setStatus(msg) {
-        document.getElementById('status').textContent = msg;
-    }
-
-    window.addEventListener('load', initApp);
+    let allFiles=[],currentPdf=null,currentFile="",renderToken=0,statusTimer;
+    const $=id=>document.getElementById(id);
+    function toast(message){const s=$("status");s.textContent=message;s.classList.add("show");clearTimeout(statusTimer);statusTimer=setTimeout(()=>s.classList.remove("show"),2600)}
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    function parseFile(name){let m=name.match(/^(ED\d+)_report(?:\.pdf)?$/i);if(m)return{name,type:"overall",label:"Overall",roll:m[1].toUpperCase(),subject:"all"};m=name.match(/^StudentAnalysis_(ED\d+)_([A-Za-z]+)(?:\.pdf)?$/i);if(m)return{name,type:"topic",label:m[2],roll:m[1].toUpperCase(),subject:m[2].toLowerCase()};return null}
+    async function listFiles(){setRefreshing(true);$("fileList").innerHTML='<div class="state"><strong>Loading reports...</strong></div>';try{const r=await fetch("files.json",{cache:"no-store"});if(!r.ok)throw new Error("files.json could not be loaded");const names=await r.json();if(!Array.isArray(names))throw new Error("files.json must contain a JSON array");allFiles=names.map(parseFile).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));applyFilters();toast(allFiles.length+" reports loaded")}catch(e){$("fileCount").textContent="0";$("fileList").innerHTML='<div class="state error"><strong>Could not load reports</strong><p>'+escapeHtml(e.message)+'. Open this page through a web server, not directly as a local file.</p></div>';toast("Unable to load files.json")}finally{setRefreshing(false)}}
+    function setRefreshing(on){["refreshTop","refreshMobile"].forEach(id=>{const b=$(id);b.disabled=on;b.querySelector("svg").classList.toggle("spin",on)})}
+    function applyFilters(){const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,subject=$("subjectFilter").value;const filtered=allFiles.filter(f=>(type==="all"||f.type===type)&&(subject==="all"||f.subject===subject)&&(!term||f.roll.toLowerCase().includes(term)||f.name.toLowerCase().includes(term)));renderList(filtered)}
+    function renderList(files){$("fileCount").textContent=files.length;if(!files.length){$("fileList").innerHTML='<div class="state"><strong>No reports found</strong><p>Try a different roll number or filter.</p></div>';return}$("fileList").innerHTML=files.map(f=>'<button class="file-item '+(currentFile===f.name?'active':'')+'" data-name="'+escapeHtml(f.name)+'"><span class="file-icon '+f.type+'"><svg><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="file-info"><span class="file-top"><span class="roll">'+escapeHtml(f.roll)+'</span><span class="badge '+f.type+'">'+escapeHtml(f.label)+'</span></span><span class="filename">'+escapeHtml(f.name)+'</span></span></button>').join("");document.querySelectorAll(".file-item").forEach(el=>el.onclick=()=>loadPdf(el.dataset.name))}
+    async function loadPdf(name){currentFile=name;applyFilters();const file=allFiles.find(f=>f.name===name);$("viewerTitle").textContent=file?file.roll+" - "+file.label:"Report preview";$("viewerSubtitle").textContent=name;$("pdfArea").innerHTML='<div class="state"><strong>Loading report...</strong></div>';$("findBtn").disabled=true;$("maximizeBtn").disabled=true;try{const r=await fetch("./"+encodeURIComponent(name));if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.arrayBuffer();currentPdf=await pdfjsLib.getDocument({data}).promise;await renderPages();$("findBtn").disabled=false;$("maximizeBtn").disabled=false;toast(name+" loaded");if(innerWidth<=850)$("pdfArea").scrollTop=0}catch(e){currentPdf=null;$("pdfArea").innerHTML='<div class="state error"><strong>Failed to load PDF</strong><p>Check that the filename and letter case match files.json exactly.</p></div>';toast("PDF could not be loaded")}}
+    async function renderPages(){if(!currentPdf)return;const token=++renderToken,area=$("pdfArea");area.innerHTML="";const available=Math.max(280,area.clientWidth-(innerWidth<=850?16:32)),pixelRatio=Math.min(devicePixelRatio||1,2);for(let n=1;n<=currentPdf.numPages;n++){if(token!==renderToken)return;const page=await currentPdf.getPage(n),base=page.getViewport({scale:1}),scale=available/base.width,view=page.getViewport({scale}),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");canvas.width=Math.floor(view.width*pixelRatio);canvas.height=Math.floor(view.height*pixelRatio);canvas.style.width=Math.floor(view.width)+"px";canvas.style.height=Math.floor(view.height)+"px";await page.render({canvasContext:ctx,viewport:view,transform:pixelRatio===1?null:[pixelRatio,0,0,pixelRatio,0,0]}).promise;area.appendChild(canvas)}}
+    async function findInPdf(){if(!currentPdf)return;const q=$("pdfSearch").value.trim().toLowerCase();if(!q)return;for(let n=1;n<=currentPdf.numPages;n++){const page=await currentPdf.getPage(n),content=await page.getTextContent(),text=content.items.map(i=>i.str).join(" ").toLowerCase();if(text.includes(q)){const canvas=$("pdfArea").querySelectorAll("canvas")[n-1];canvas?.scrollIntoView({behavior:"smooth",block:"start"});toast('Found on page '+n);return}}toast('No match for "'+q+'"')}
+    function toggleMaximize(){const w=$("workspace"),on=w.classList.toggle("maximized");$("maximizeBtn").innerHTML=on?'<svg><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>':'<svg><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';setTimeout(renderPages,180)}
+    $("refreshTop").onclick=$("refreshMobile").onclick=listFiles;$("searchInput").oninput=applyFilters;$("typeFilter").onchange=applyFilters;$("subjectFilter").onchange=applyFilters;$("filterBtn").onclick=()=>$("filters").classList.toggle("open");$("findBtn").onclick=findInPdf;$("pdfSearch").onkeydown=e=>{if(e.key==="Enter")findInPdf()};$("maximizeBtn").onclick=toggleMaximize;let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderPages,250)});addEventListener("load",listFiles);
 </script>
 </body>
 </html>
