@@ -1,376 +1,1085 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
-<title>GradeED Coaching Classes - Student Reports</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-:root{
-  --p:#4f46e5;--p2:#6366f1;--p-soft:#eef2ff;--bg:#f5f7fb;--surface:#fff;
-  --text:#0f172a;--muted:#64748b;--border:#e5e9f2;--danger:#dc2626;
-  --green:#16a34a;--green-soft:#dcfce7;--amber:#b45309;--amber-soft:#fef3c7;
-  --r:18px;--shadow:0 10px 30px rgba(30,41,90,.07)
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);overflow:hidden;
-  background:radial-gradient(900px 400px at 10% -10%,#e0e7ff 0,transparent 60%),radial-gradient(800px 400px at 100% 0,#dbeafe 0,transparent 55%),var(--bg)}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.app{height:100dvh;display:flex;flex-direction:column}
-.header{height:70px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
-  background:rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:10}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;
-  background:linear-gradient(135deg,#4f46e5,#2563eb);box-shadow:0 8px 20px rgba(79,70,229,.3)}
-.brand h1{font-size:17px;margin:0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}
-.btn{height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
-  border:1px solid var(--border);background:#fff;font-weight:650;font-size:13px;transition:.18s;text-decoration:none;color:#334155}
-.btn:hover{background:#f8fafc;border-color:#cbd5e1;transform:translateY(-1px)}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.btn.icon{width:42px;padding:0}
-.spin{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
-.toolbar{display:flex;gap:10px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
-.search{position:relative;flex:1;min-width:0}
-.search .i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none}
-.control{height:44px;width:100%;border:1px solid var(--border);border-radius:12px;background:#f8fafc;padding:0 14px;font-size:14px;outline:none;transition:.18s}
-.search .control{padding-left:42px}
-.control:focus{background:#fff;border-color:var(--p2);box-shadow:0 0 0 4px #e0e7ff}
-select.control{width:160px;cursor:pointer}
-.filters{display:flex;gap:10px}
-.filter-toggle{display:none}
-.panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
-.panel-head{height:64px;flex:none;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eef1f7}
-.panel-head h2{font-size:15px;margin:0}
-.panel-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
-.count{min-width:30px;padding:5px 10px;text-align:center;border-radius:999px;background:var(--p-soft);color:var(--p);font-size:12px;font-weight:800}
-.list{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-content:start}
-.card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--border);text-align:left;transition:.18s}
-.card:hover{border-color:#c7d2fe;box-shadow:0 8px 22px rgba(79,70,229,.12);transform:translateY(-2px)}
-.card.active{background:var(--p-soft);border-color:#a5b4fc}
-.ficon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
-.ficon.overall{background:var(--green-soft);color:var(--green)}
-.ficon.topic{background:var(--amber-soft);color:var(--amber)}
-.finfo{flex:1;min-width:0}
-.ftop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.roll{font-weight:750;font-size:15px}
-.badge{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge.overall{background:var(--green-soft);color:#166534}
-.badge.topic{background:var(--amber-soft);color:#92400e}
-.fname{display:block;margin-top:4px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skeleton{height:68px;border-radius:14px;background:linear-gradient(90deg,#eef1f7 25%,#f8fafc 50%,#eef1f7 75%);background-size:200% 100%;animation:sh 1.2s infinite}
-@keyframes sh{to{background-position:-200% 0}}
-.state{grid-column:1/-1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}
-.state .ring{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--p-soft);color:var(--p);margin-bottom:12px}
-.state strong{color:var(--text);font-size:15px}
-.state p{font-size:13px;max-width:340px;line-height:1.55;margin:6px 0 0}
-.state.error .ring{background:#fee2e2;color:var(--danger)}
-.toast{position:fixed;left:50%;bottom:20px;z-index:200;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;
-  padding:10px 16px;border-radius:999px;font-size:13px;box-shadow:0 10px 25px rgba(15,23,42,.3);transition:.25s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.backdrop{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:.2s}
-.backdrop.open{opacity:1;visibility:visible}
-.viewer{position:fixed;inset:24px;z-index:100;display:none;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:pop .22s ease}
-.viewer.open{display:flex}
-@keyframes pop{from{opacity:0;transform:scale(.97) translateY(10px)}}
-.vhead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:64px;border-bottom:1px solid var(--border)}
-.vtitle{flex:1;min-width:0}
-.vtitle strong,.vtitle span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vtitle strong{font-size:15px}
-.vtitle span{font-size:12px;color:var(--muted);margin-top:3px}
-.pdf-search{width:230px;flex:none}
-.close:hover{color:var(--danger);background:#fef2f2;border-color:#fecaca}
-.pdf-area{flex:1;min-height:0;overflow:auto;background:#334155;padding:16px;scroll-behavior:smooth}
-.pdf-area canvas{display:block;max-width:100%;margin:0 auto 16px;border-radius:6px;background:#fff;box-shadow:0 15px 35px rgba(0,0,0,.35)}
-.pdf-area .state{color:#cbd5e1}
-.pdf-area .state strong{color:#fff}
-.pdf-area .state .ring{background:rgba(255,255,255,.1);color:#fff}
-.pager{position:absolute;right:18px;bottom:18px;background:rgba(15,23,42,.85);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;display:none}
-.viewer.open .pager.on{display:block}
-body.lock{overflow:hidden}
-@media(max-width:850px){
-  .header{padding:0 14px}.main{padding:12px}
-  .btn .txt{display:none}.btn.refresh{width:42px;padding:0}
-  .filter-toggle{display:inline-flex}
-  .filters{display:none;position:absolute;left:12px;right:12px;top:calc(100% + 8px);z-index:5;padding:10px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
-  .filters.open{display:flex}
-  select.control{width:100%}
-  .toolbar{position:relative}
-  .viewer{inset:0;border-radius:0}
-  .vhead{flex-wrap:wrap}
-  .pdf-search{order:5;width:100%}
-  .pdf-area{padding:8px}
-}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <title>GradeED Coaching Classes - Student Reports</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --p: #4f46e5;
+            --p2: #6366f1;
+            --p-soft: #eef2ff;
+            --bg: #f5f7fb;
+            --surface: #fff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e5e9f2;
+            --danger: #dc2626;
+            --green: #16a34a;
+            --green-soft: #dcfce7;
+            --amber: #b45309;
+            --amber-soft: #fef3c7;
+            --r: 18px;
+            --shadow: 0 10px 30px rgba(30, 41, 90, .07)
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            overflow: hidden;
+            background: radial-gradient(900px 400px at 10% -10%, #e0e7ff 0, transparent 60%), radial-gradient(800px 400px at 100% 0, #dbeafe 0, transparent 55%), var(--bg)
+        }
+
+        button, input, select {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .i {
+            width: 20px;
+            height: 20px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .app {
+            height: 100dvh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .header {
+            height: 70px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, .8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            z-index: 10
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 18px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, .3)
+        }
+
+        .brand h1 {
+            font-size: 17px;
+            margin: 0;
+            letter-spacing: -.3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 2px 0 0
+        }
+
+        .btn {
+            height: 42px;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-weight: 650;
+            font-size: 13px;
+            transition: .18s;
+            text-decoration: none;
+            color: #334155
+        }
+
+        .btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-1px)
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .btn.icon {
+            width: 42px;
+            padding: 0
+        }
+
+        .spin {
+            animation: spin 1s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .main {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 16px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            box-shadow: var(--shadow)
+        }
+
+        .search {
+            position: relative;
+            flex: 1;
+            min-width: 0
+        }
+
+        .search .i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none
+        }
+
+        .control {
+            height: 44px;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+            transition: .18s
+        }
+
+        .search .control {
+            padding-left: 42px
+        }
+
+        .control:focus {
+            background: #fff;
+            border-color: var(--p2);
+            box-shadow: 0 0 0 4px #e0e7ff
+        }
+
+        select.control {
+            width: 150px;
+            cursor: pointer
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px
+        }
+
+        .filter-toggle {
+            display: none
+        }
+
+        .panel {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            box-shadow: var(--shadow);
+            overflow: hidden
+        }
+
+        .panel-head {
+            height: 64px;
+            flex: none;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef1f7
+        }
+
+        .panel-head h2 {
+            font-size: 15px;
+            margin: 0
+        }
+
+        .panel-head p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 3px 0 0
+        }
+
+        .count {
+            min-width: 30px;
+            padding: 5px 10px;
+            text-align: center;
+            border-radius: 999px;
+            background: var(--p-soft);
+            color: var(--p);
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .list {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));
+            gap: 10px;
+            align-content: start
+        }
+
+        .card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid var(--border);
+            text-align: left;
+            transition: .18s
+        }
+
+        .card:hover {
+            border-color: #c7d2fe;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, .12);
+            transform: translateY(-2px)
+        }
+
+        .card.active {
+            background: var(--p-soft);
+            border-color: #a5b4fc
+        }
+
+        .ficon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            flex: none
+        }
+
+        .ficon.overall {
+            background: var(--green-soft);
+            color: var(--green)
+        }
+
+        .ficon.topic {
+            background: var(--amber-soft);
+            color: var(--amber)
+        }
+
+        .finfo {
+            flex: 1;
+            min-width: 0
+        }
+
+        .ftop {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px
+        }
+
+        .roll {
+            font-weight: 750;
+            font-size: 15px
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .badge.overall {
+            background: var(--green-soft);
+            color: #166534
+        }
+
+        .badge.topic {
+            background: var(--amber-soft);
+            color: #92400e
+        }
+
+        .fname {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .skeleton {
+            height: 68px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #eef1f7 25%, #f8fafc 50%, #eef1f7 75%);
+            background-size: 200% 100%;
+            animation: sh 1.2s infinite
+        }
+
+        @keyframes sh {
+            to {
+                background-position: -200% 0
+            }
+        }
+
+        .state {
+            grid-column: 1/-1;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            color: var(--muted)
+        }
+
+        .state .ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            background: var(--p-soft);
+            color: var(--p);
+            margin-bottom: 12px
+        }
+
+        .state strong {
+            color: var(--text);
+            font-size: 15px
+        }
+
+        .state p {
+            font-size: 13px;
+            max-width: 340px;
+            line-height: 1.55;
+            margin: 6px 0 0
+        }
+
+        .state.error .ring {
+            background: #fee2e2;
+            color: var(--danger)
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            z-index: 200;
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            pointer-events: none;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, .3);
+            transition: .25s
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(15, 23, 42, .65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: .2s
+        }
+
+        .backdrop.open {
+            opacity: 1;
+            visibility: visible
+        }
+
+        .viewer {
+            position: fixed;
+            inset: 24px;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+            animation: pop .22s ease
+        }
+
+        .viewer.open {
+            display: flex
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: scale(.97) translateY(10px)
+            }
+        }
+
+        .vhead {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            min-height: 64px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .vtitle {
+            flex: 1;
+            min-width: 0
+        }
+
+        .vtitle strong, .vtitle span {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .vtitle strong {
+            font-size: 15px
+        }
+
+        .vtitle span {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .pdf-search {
+            width: 230px;
+            flex: none
+        }
+
+        .close:hover {
+            color: var(--danger);
+            background: #fef2f2;
+            border-color: #fecaca
+        }
+
+        .pdf-area {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            background: #334155;
+            padding: 16px;
+            scroll-behavior: smooth
+        }
+
+        .pdf-area canvas {
+            display: block;
+            max-width: 100%;
+            margin: 0 auto 16px;
+            border-radius: 6px;
+            background: #fff;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, .35)
+        }
+
+        .pdf-area .state {
+            color: #cbd5e1
+        }
+
+        .pdf-area .state strong {
+            color: #fff
+        }
+
+        .pdf-area .state .ring {
+            background: rgba(255, 255, 255, .1);
+            color: #fff
+        }
+
+        .pager {
+            position: absolute;
+            right: 18px;
+            bottom: 18px;
+            background: rgba(15, 23, 42, .85);
+            color: #fff;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            display: none
+        }
+
+        .viewer.open .pager.on {
+            display: block
+        }
+
+        body.lock {
+            overflow: hidden
+        }
+
+        @media (max-width: 1050px) {
+            select.control {
+                width: 132px
+            }
+        }
+
+        @media (max-width: 850px) {
+            .header {
+                padding: 0 14px
+            }
+
+            .main {
+                padding: 12px
+            }
+
+            .btn .txt {
+                display: none
+            }
+
+            .btn.refresh {
+                width: 42px;
+                padding: 0
+            }
+
+            .filter-toggle {
+                display: inline-flex
+            }
+
+            .filters {
+                display: none;
+                position: absolute;
+                left: 12px;
+                right: 12px;
+                top: calc(100% + 8px);
+                z-index: 5;
+                padding: 10px;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                box-shadow: var(--shadow)
+            }
+
+            .filters.open {
+                display: flex;
+                flex-direction: column
+            }
+
+            select.control {
+                width: 100%
+            }
+
+            .toolbar {
+                position: relative
+            }
+
+            .viewer {
+                inset: 0;
+                border-radius: 0
+            }
+
+            .vhead {
+                flex-wrap: wrap
+            }
+
+            .pdf-search {
+                order: 5;
+                width: 100%
+            }
+
+            .pdf-area {
+                padding: 8px
+            }
+        }
+    </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
-  </defs>
+    <defs>
+        <symbol id="i-file" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8M8 17h5"/>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3"/>
+        </symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-3-6.7"/>
+            <path d="M21 4v5h-5"/>
+        </symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24">
+            <path d="M4 6h16M7 12h10M10 18h4"/>
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"/>
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 21h14"/>
+        </symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4M12 16h.01"/>
+        </symbol>
+    </defs>
 </svg>
 
 <div class="app">
-  <header class="header">
-    <div class="brand">
-      <div class="logo">G</div>
-      <div><h1>GradeED Coaching Classes</h1><p>Student Report Portal</p></div>
-    </div>
-    <button id="refresh" class="btn refresh" type="button" aria-label="Refresh">
-      <svg class="i"><use href="#i-refresh"/></svg><span class="txt">Refresh</span>
-    </button>
-  </header>
+    <header class="header">
+        <div class="brand">
+            <div class="logo">G</div>
+            <div><h1>GradeED Coaching Classes</h1>
+                <p>Student Report Portal</p></div>
+        </div>
+        <button id="refresh" class="btn refresh" type="button" aria-label="Refresh">
+            <svg class="i">
+                <use href="#i-refresh"/>
+            </svg>
+            <span class="txt">Refresh</span>
+        </button>
+    </header>
 
-  <main class="main">
-    <section class="toolbar">
-      <div class="search">
-        <svg class="i"><use href="#i-search"/></svg>
-        <input id="q" class="control" placeholder="Search roll number, e.g. ED01" autocomplete="off">
-      </div>
-      <button id="ftoggle" class="btn icon filter-toggle" type="button" aria-label="Filters"><svg class="i"><use href="#i-filter"/></svg></button>
-      <div id="filters" class="filters">
-        <select id="type" class="control">
-          <option value="all">All types</option>
-          <option value="overall">Overall</option>
-          <option value="topic">Subject</option>
-        </select>
-        <select id="subject" class="control">
-          <option value="all">All subjects</option>
-          <option value="biology">Biology</option>
-          <option value="chemistry">Chemistry</option>
-          <option value="math">Math</option>
-          <option value="physics">Physics</option>
-        </select>
-      </div>
-    </section>
+    <main class="main">
+        <section class="toolbar">
+            <div class="search">
+                <svg class="i">
+                    <use href="#i-search"/>
+                </svg>
+                <input id="q" class="control" placeholder="Search student name or roll no., e.g. Ayan, ED03" autocomplete="off">
+            </div>
+            <button id="ftoggle" class="btn icon filter-toggle" type="button" aria-label="Filters">
+                <svg class="i">
+                    <use href="#i-filter"/>
+                </svg>
+            </button>
+            <div id="filters" class="filters">
+                <select id="cls" class="control" aria-label="Class">
+                    <option value="all">All classes</option>
+                </select>
+                <select id="type" class="control" aria-label="Report type">
+                    <option value="all">All types</option>
+                    <option value="overall">Overall</option>
+                    <option value="topic">Subject</option>
+                </select>
+                <select id="subject" class="control" aria-label="Subject">
+                    <option value="all">All subjects</option>
+                    <option value="biology">Biology</option>
+                    <option value="chemistry">Chemistry</option>
+                    <option value="math">Math</option>
+                    <option value="physics">Physics</option>
+                </select>
+            </div>
+        </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div><h2>Available reports</h2><p>Tap a report to open it</p></div>
-        <span id="count" class="count">0</span>
-      </div>
-      <div id="list" class="list"></div>
-    </section>
-  </main>
+        <section class="panel">
+            <div class="panel-head">
+                <div><h2>Available reports</h2>
+                    <p>Tap a report to open it</p></div>
+                <span id="count" class="count">0</span>
+            </div>
+            <div id="list" class="list"></div>
+        </section>
+    </main>
 </div>
 
 <div id="backdrop" class="backdrop"></div>
 <section id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="vt">
-  <div class="vhead">
-    <div class="vtitle"><strong id="vt">Report preview</strong><span id="vs">Select a report</span></div>
-    <div class="search pdf-search">
-      <svg class="i"><use href="#i-search"/></svg>
-      <input id="pq" class="control" placeholder="Search in PDF">
+    <div class="vhead">
+        <div class="vtitle"><strong id="vt">Report preview</strong><span id="vs">Select a report</span></div>
+        <div class="search pdf-search">
+            <svg class="i">
+                <use href="#i-search"/>
+            </svg>
+            <input id="pq" class="control" placeholder="Search in PDF">
+        </div>
+        <button id="find" class="btn icon" type="button" disabled aria-label="Find">
+            <svg class="i">
+                <use href="#i-search"/>
+            </svg>
+        </button>
+        <a id="dl" class="btn icon" aria-label="Download" download>
+            <svg class="i">
+                <use href="#i-download"/>
+            </svg>
+        </a>
+        <button id="close" class="btn icon close" type="button" aria-label="Close">
+            <svg class="i">
+                <use href="#i-close"/>
+            </svg>
+        </button>
     </div>
-    <button id="find" class="btn icon" type="button" disabled aria-label="Find"><svg class="i"><use href="#i-search"/></svg></button>
-    <a id="dl" class="btn icon" aria-label="Download" download><svg class="i"><use href="#i-download"/></svg></a>
-    <button id="close" class="btn icon close" type="button" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
-  </div>
-  <div id="pdf" class="pdf-area"></div>
-  <div id="pager" class="pager"></div>
+    <div id="pdf" class="pdf-area"></div>
+    <div id="pager" class="pager"></div>
 </section>
 <div id="toast" class="toast"></div>
 
 <script>
-const FALLBACK_FILES = [
-  // Used only if files.json cannot be loaded. Example:
-  // "ED01_report.pdf", "StudentAnalysis_ED01_Math.pdf"
-];
+    const FALLBACK_FILES = [
+        // Used only if files.json cannot be loaded.
+    ];
 
-const $ = id => document.getElementById(id);
-let all = [], pdfDoc = null, current = "", token = 0, toastTimer;
+    const $ = id => document.getElementById(id);
+    let all = [], pdfDoc = null, current = "", token = 0, toastTimer;
 
-// Worker: blob wrapper avoids cross-origin worker errors
-(function(){
-  const url = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  try {
-    const blob = new Blob(['importScripts("' + url + '");'], {type: "application/javascript"});
-    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-  } catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = url; }
-})();
+    // Worker: blob wrapper avoids cross-origin worker errors
+    (function () {
+        const url = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        try {
+            const blob = new Blob(['importScripts("' + url + '");'], {type: "application/javascript"});
+            pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+        } catch (e) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = url;
+        }
+    })();
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const icon = n => '<svg class="i"><use href="#i-' + n + '"/></svg>';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+    const icon = n => '<svg class="i"><use href="#i-' + n + '"/></svg>';
 
-function toast(m){
-  const t = $("toast"); t.textContent = m; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
-}
-
-function parse(name){
-  let m = name.match(/^(ED\d+)_report(?:\.pdf)?$/i);
-  if (m) return {name, type:"overall", label:"Overall", roll:m[1].toUpperCase(), subject:"all"};
-  m = name.match(/^StudentAnalysis_(ED\d+)_([A-Za-z]+)(?:\.pdf)?$/i);
-  if (m) return {name, type:"topic", label:m[2], roll:m[1].toUpperCase(), subject:m[2].toLowerCase()};
-  return null;
-}
-
-function pdfUrl(name){ return "./" + encodeURIComponent(name) + (/\.pdf$/i.test(name) ? "" : ".pdf"); }
-
-function setBusy(on){
-  const b = $("refresh"); b.disabled = on;
-  b.querySelector("svg").classList.toggle("spin", on);
-}
-
-async function loadFiles(){
-  setBusy(true);
-  $("list").innerHTML = '<div class="skeleton"></div>'.repeat(8);
-  let names = null;
-  try {
-    const r = await fetch("files.json", {cache:"no-store"});
-    if (!r.ok) throw new Error("files.json not found (HTTP " + r.status + ")");
-    names = await r.json();
-    if (!Array.isArray(names)) throw new Error("files.json must be a JSON array");
-  } catch (e) {
-    if (FALLBACK_FILES.length) { names = FALLBACK_FILES; toast("Using built-in file list"); }
-    else {
-      $("count").textContent = "0";
-      $("list").innerHTML = '<div class="state error"><div class="ring">' + icon("alert") + '</div><strong>Could not load reports</strong><p>' +
-        esc(e.message) + '. Open this page through a web server, not as a local file.</p></div>';
-      setBusy(false); return;
+    function toast(m) {
+        const t = $("toast");
+        t.textContent = m;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
     }
-  }
-  all = names.map(parse).filter(Boolean).sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
-  render();
-  toast(all.length + " reports loaded");
-  setBusy(false);
-}
 
-function render(){
-  const term = $("q").value.trim().toLowerCase(), type = $("type").value, sub = $("subject").value;
-  const list = all.filter(f =>
-    (type === "all" || f.type === type) &&
-    (sub === "all" || f.subject === sub) &&
-    (!term || (f.roll + " " + f.name + " " + f.label).toLowerCase().includes(term)));
-  $("count").textContent = list.length;
-  if (!list.length){
-    $("list").innerHTML = '<div class="state"><div class="ring">' + icon("search") + '</div><strong>No reports found</strong><p>Try a different roll number or filter.</p></div>';
-    return;
-  }
-  $("list").innerHTML = list.map(f =>
-    '<button class="card' + (f.name === current ? " active" : "") + '" data-name="' + esc(f.name) + '">' +
-    '<span class="ficon ' + f.type + '">' + icon("file") + '</span>' +
-    '<span class="finfo"><span class="ftop"><span class="roll">' + esc(f.roll) + '</span><span class="badge ' + f.type + '">' + esc(f.label) + '</span></span>' +
-    '<span class="fname">' + esc(f.name) + '</span></span></button>').join("");
-}
+    /* ---------- filename parsing ----------
+       Overall : ED03_TAYYABA PERWEEN_IX_report.pdf
+       Subject : StudentAnalysis_ED03_TAYYABA PERWEEN_IX_Biology.pdf
+    ---------------------------------------- */
+    const ROMAN = "(I{1,3}|IV|V|VI{1,3}|IX|X|XI|XII)";
+    const RE_SUBJECT = new RegExp("^StudentAnalysis_(ED\\d+)_(.+)_" + ROMAN + "_(Biology|Chemistry|Math|Physics)\\.pdf$", "i");
+    const RE_OVERALL = new RegExp("^(ED\\d+)_(.+)_" + ROMAN + "_report\\.pdf$", "i");
 
-function openModal(){ $("viewer").classList.add("open"); $("backdrop").classList.add("open"); document.body.classList.add("lock"); }
-function closeModal(){
-  $("viewer").classList.remove("open"); $("backdrop").classList.remove("open");
-  document.body.classList.remove("lock"); $("pager").classList.remove("on"); token++;
-}
-
-function pdfState(title, msg, err){
-  $("pdf").innerHTML = '<div class="state' + (err ? " error" : "") + '"><div class="ring">' + icon(err ? "alert" : "file") + '</div><strong>' + esc(title) + '</strong><p>' + esc(msg) + '</p></div>';
-}
-
-async function openPdf(name){
-  current = name; render();
-  const f = all.find(x => x.name === name);
-  $("vt").textContent = f ? f.roll + " - " + f.label : "Report";
-  $("vs").textContent = name;
-  $("dl").href = pdfUrl(name);
-  $("dl").setAttribute("download", /\.pdf$/i.test(name) ? name : name + ".pdf");
-  $("find").disabled = true; $("pq").value = "";
-  pdfState("Loading report...", "Please wait while the report is prepared.");
-  openModal();
-  const my = ++token;
-  try {
-    const r = await fetch(pdfUrl(name), {cache:"no-store"});
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.arrayBuffer();
-    const doc = await pdfjsLib.getDocument({data}).promise;
-    if (my !== token) return;
-    pdfDoc = doc;
-    await renderPages(my);
-    if (my !== token) return;
-    $("find").disabled = false;
-    $("pdf").scrollTop = 0;
-  } catch (e) {
-    console.error(e);
-    if (my !== token) return;
-    pdfDoc = null;
-    pdfState("Failed to load PDF", "Check that the file exists and its name matches files.json exactly (case-sensitive).", true);
-  }
-}
-
-async function renderPages(my){
-  if (!pdfDoc) return;
-  const area = $("pdf");
-  const t = my || ++token;
-  area.innerHTML = "";
-  const avail = Math.max(280, area.clientWidth - (innerWidth <= 850 ? 16 : 32));
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  for (let n = 1; n <= pdfDoc.numPages; n++){
-    if (t !== token) return;
-    const page = await pdfDoc.getPage(n);
-    const base = page.getViewport({scale:1});
-    const view = page.getViewport({scale: avail / base.width});
-    const c = document.createElement("canvas");
-    c.width = Math.floor(view.width * ratio); c.height = Math.floor(view.height * ratio);
-    c.style.width = Math.floor(view.width) + "px"; c.style.height = Math.floor(view.height) + "px";
-    c.dataset.page = n;
-    await page.render({canvasContext:c.getContext("2d"), viewport:view, transform: ratio === 1 ? null : [ratio,0,0,ratio,0,0]}).promise;
-    if (t !== token) return;
-    area.appendChild(c);
-  }
-  updatePager();
-}
-
-function updatePager(){
-  if (!pdfDoc) return;
-  const area = $("pdf"), cs = [...area.querySelectorAll("canvas")];
-  let cur = 1;
-  for (const c of cs){ if (c.offsetTop - area.scrollTop <= area.clientHeight / 2) cur = +c.dataset.page; }
-  $("pager").textContent = "Page " + cur + " / " + pdfDoc.numPages;
-  $("pager").classList.toggle("on", pdfDoc.numPages > 0);
-}
-
-async function findInPdf(){
-  if (!pdfDoc) return;
-  const q = $("pq").value.trim().toLowerCase();
-  if (!q) return;
-  for (let n = 1; n <= pdfDoc.numPages; n++){
-    const tc = await (await pdfDoc.getPage(n)).getTextContent();
-    if (tc.items.map(i => i.str).join(" ").toLowerCase().includes(q)){
-      const c = $("pdf").querySelector('canvas[data-page="' + n + '"]');
-      if (c) c.scrollIntoView({behavior:"smooth", block:"start"});
-      toast("Found on page " + n); return;
+    function parse(name) {
+        let m = name.match(RE_SUBJECT);
+        if (m) return {
+            name,
+            type: "topic",
+            label: m[4],
+            roll: m[1].toUpperCase(),
+            subject: m[4].toLowerCase(),
+            student: m[2].replace(/\s+/g, " ").trim(),
+            cls: m[3].toUpperCase()
+        };
+        m = name.match(RE_OVERALL);
+        if (m) return {
+            name,
+            type: "overall",
+            label: "Overall",
+            roll: m[1].toUpperCase(),
+            subject: "all",
+            student: m[2].replace(/\s+/g, " ").trim(),
+            cls: m[3].toUpperCase()
+        };
+        return null;
     }
-  }
-  toast('No match for "' + q + '"');
-}
 
-$("list").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) openPdf(b.dataset.name); });
-$("refresh").onclick = loadFiles;
-$("q").oninput = render;
-$("type").onchange = $("subject").onchange = render;
-$("ftoggle").onclick = () => $("filters").classList.toggle("open");
-$("find").onclick = findInPdf;
-$("pq").onkeydown = e => { if (e.key === "Enter") findInPdf(); };
-$("close").onclick = $("backdrop").onclick = closeModal;
-$("pdf").addEventListener("scroll", updatePager, {passive:true});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("viewer").classList.contains("open")) closeModal(); });
+    function pdfUrl(name) {
+        return "./" + encodeURIComponent(name) + (/\.pdf$/i.test(name) ? "" : ".pdf");
+    }
 
-let rt;
-addEventListener("resize", () => {
-  clearTimeout(rt);
-  rt = setTimeout(() => { if ($("viewer").classList.contains("open") && pdfDoc) renderPages(); }, 250);
-});
-addEventListener("load", loadFiles);
+    function setBusy(on) {
+        const b = $("refresh");
+        b.disabled = on;
+        b.querySelector("svg").classList.toggle("spin", on);
+    }
+
+    const CLASS_ORDER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+    function fillClasses() {
+        const sel = $("cls");
+        const prev = sel.value;
+        const set = [...new Set(all.map(f => f.cls))]
+            .sort((a, b) => CLASS_ORDER.indexOf(a) - CLASS_ORDER.indexOf(b));
+        sel.innerHTML = '<option value="all">All classes</option>' +
+            set.map(c => '<option value="' + esc(c) + '">Class ' + esc(c) + '</option>').join("");
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    async function loadFiles() {
+        setBusy(true);
+        $("list").innerHTML = '<div class="skeleton"></div>'.repeat(8);
+        let names = null;
+        try {
+            const r = await fetch("files.json", {cache: "no-store"});
+            if (!r.ok) throw new Error("files.json not found (HTTP " + r.status + ")");
+            names = await r.json();
+            if (!Array.isArray(names)) throw new Error("files.json must be a JSON array");
+        } catch (e) {
+            if (FALLBACK_FILES.length) {
+                names = FALLBACK_FILES;
+                toast("Using built-in file list");
+            } else {
+                $("count").textContent = "0";
+                $("list").innerHTML = '<div class="state error"><div class="ring">' + icon("alert") + '</div><strong>Could not load reports</strong><p>' +
+                    esc(e.message) + '. Open this page through a web server, not as a local file.</p></div>';
+                setBusy(false);
+                return;
+            }
+        }
+
+        all = names.map(parse).filter(Boolean);
+
+        const typeRank = f => f.type === "overall" ? 0 : 1;
+        all.sort((a, b) =>
+            a.roll.localeCompare(b.roll, undefined, {numeric: true}) ||
+            typeRank(a) - typeRank(b) ||
+            a.label.localeCompare(b.label));
+
+        fillClasses();
+        render();
+        toast(all.length + " reports loaded");
+        setBusy(false);
+    }
+
+    function render() {
+        const term = $("q").value.trim().toLowerCase();
+        const type = $("type").value;
+        const sub = $("subject").value;
+        const cls = $("cls").value;
+
+        const list = all.filter(f =>
+            (type === "all" || f.type === type) &&
+            (sub === "all" || f.subject === sub) &&
+            (cls === "all" || f.cls === cls) &&
+            (!term || (f.roll + " " + f.student + " " + f.cls + " " + f.label + " " + f.name)
+                .toLowerCase().includes(term)));
+
+        $("count").textContent = list.length;
+
+        if (!list.length) {
+            $("list").innerHTML = '<div class="state"><div class="ring">' + icon("search") + '</div><strong>No reports found</strong><p>Try a different name, roll number, class or filter.</p></div>';
+            return;
+        }
+
+        $("list").innerHTML = list.map(f =>
+            '<button class="card' + (f.name === current ? " active" : "") + '" data-name="' + esc(f.name) + '" title="' + esc(f.name) + '">' +
+            '<span class="ficon ' + f.type + '">' + icon("file") + '</span>' +
+            '<span class="finfo">' +
+            '<span class="ftop"><span class="roll">' + esc(f.roll) + '</span>' +
+            '<span class="badge ' + f.type + '">' + esc(f.label) + '</span></span>' +
+            '<span class="fname">' + esc(f.student) + ' &middot; Class ' + esc(f.cls) + '</span>' +
+            '</span></button>').join("");
+    }
+
+    function openModal() {
+        $("viewer").classList.add("open");
+        $("backdrop").classList.add("open");
+        document.body.classList.add("lock");
+    }
+
+    function closeModal() {
+        $("viewer").classList.remove("open");
+        $("backdrop").classList.remove("open");
+        document.body.classList.remove("lock");
+        $("pager").classList.remove("on");
+        token++;
+    }
+
+    function pdfState(title, msg, err) {
+        $("pdf").innerHTML = '<div class="state' + (err ? " error" : "") + '"><div class="ring">' + icon(err ? "alert" : "file") + '</div><strong>' + esc(title) + '</strong><p>' + esc(msg) + '</p></div>';
+    }
+
+    async function openPdf(name) {
+        current = name;
+        render();
+        const f = all.find(x => x.name === name);
+        $("vt").textContent = f ? f.student + " · Class " + f.cls + " · " + f.label : "Report";
+        $("vs").textContent = name;
+        $("dl").href = pdfUrl(name);
+        $("dl").setAttribute("download", /\.pdf$/i.test(name) ? name : name + ".pdf");
+        $("find").disabled = true;
+        $("pq").value = "";
+        pdfState("Loading report...", "Please wait while the report is prepared.");
+        openModal();
+        const my = ++token;
+        try {
+            const r = await fetch(pdfUrl(name), {cache: "no-store"});
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const data = await r.arrayBuffer();
+            const doc = await pdfjsLib.getDocument({data}).promise;
+            if (my !== token) return;
+            pdfDoc = doc;
+            await renderPages(my);
+            if (my !== token) return;
+            $("find").disabled = false;
+            $("pdf").scrollTop = 0;
+        } catch (e) {
+            console.error(e);
+            if (my !== token) return;
+            pdfDoc = null;
+            pdfState("Failed to load PDF", "Check that the file exists and its name matches files.json exactly (case-sensitive).", true);
+        }
+    }
+
+    async function renderPages(my) {
+        if (!pdfDoc) return;
+        const area = $("pdf");
+        const t = my || ++token;
+        area.innerHTML = "";
+        const avail = Math.max(280, area.clientWidth - (innerWidth <= 850 ? 16 : 32));
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        for (let n = 1; n <= pdfDoc.numPages; n++) {
+            if (t !== token) return;
+            const page = await pdfDoc.getPage(n);
+            const base = page.getViewport({scale: 1});
+            const view = page.getViewport({scale: avail / base.width});
+            const c = document.createElement("canvas");
+            c.width = Math.floor(view.width * ratio);
+            c.height = Math.floor(view.height * ratio);
+            c.style.width = Math.floor(view.width) + "px";
+            c.style.height = Math.floor(view.height) + "px";
+            c.dataset.page = n;
+            await page.render({
+                canvasContext: c.getContext("2d"),
+                viewport: view,
+                transform: ratio === 1 ? null : [ratio, 0, 0, ratio, 0, 0]
+            }).promise;
+            if (t !== token) return;
+            area.appendChild(c);
+        }
+        updatePager();
+    }
+
+    function updatePager() {
+        if (!pdfDoc) return;
+        const area = $("pdf"), cs = [...area.querySelectorAll("canvas")];
+        let cur = 1;
+        for (const c of cs) {
+            if (c.offsetTop - area.scrollTop <= area.clientHeight / 2) cur = +c.dataset.page;
+        }
+        $("pager").textContent = "Page " + cur + " / " + pdfDoc.numPages;
+        $("pager").classList.toggle("on", pdfDoc.numPages > 0);
+    }
+
+    async function findInPdf() {
+        if (!pdfDoc) return;
+        const q = $("pq").value.trim().toLowerCase();
+        if (!q) return;
+        for (let n = 1; n <= pdfDoc.numPages; n++) {
+            const tc = await (await pdfDoc.getPage(n)).getTextContent();
+            if (tc.items.map(i => i.str).join(" ").toLowerCase().includes(q)) {
+                const c = $("pdf").querySelector('canvas[data-page="' + n + '"]');
+                if (c) c.scrollIntoView({behavior: "smooth", block: "start"});
+                toast("Found on page " + n);
+                return;
+            }
+        }
+        toast('No match for "' + q + '"');
+    }
+
+    $("list").addEventListener("click", e => {
+        const b = e.target.closest(".card");
+        if (b) openPdf(b.dataset.name);
+    });
+    $("refresh").onclick = loadFiles;
+    $("q").oninput = render;
+    $("type").onchange = $("subject").onchange = $("cls").onchange = render;
+    $("ftoggle").onclick = () => $("filters").classList.toggle("open");
+    $("find").onclick = findInPdf;
+    $("pq").onkeydown = e => {
+        if (e.key === "Enter") findInPdf();
+    };
+    $("close").onclick = $("backdrop").onclick = closeModal;
+    $("pdf").addEventListener("scroll", updatePager, {passive: true});
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && $("viewer").classList.contains("open")) closeModal();
+    });
+
+    let rt;
+    addEventListener("resize", () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => {
+            if ($("viewer").classList.contains("open") && pdfDoc) renderPages();
+        }, 250);
+    });
+    addEventListener("load", loadFiles);
 </script>
 </body>
 </html>
